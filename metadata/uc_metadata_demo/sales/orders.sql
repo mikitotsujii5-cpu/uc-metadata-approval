@@ -7,7 +7,7 @@ COMMENT ON TABLE uc_metadata_demo.sales.orders IS
 ALTER TABLE uc_metadata_demo.sales.orders ALTER COLUMN order_id COMMENT '受注ID。SAPの受注番号と一致';
 ALTER TABLE uc_metadata_demo.sales.orders ALTER COLUMN customer_id COMMENT '顧客ID。uc_metadata_demo.sales.customers.customer_idを参照';
 ALTER TABLE uc_metadata_demo.sales.orders ALTER COLUMN order_date COMMENT '受注日(JST)';
-ALTER TABLE uc_metadata_demo.sales.orders ALTER COLUMN amount_jpy COMMENT '受注金額(税抜、円)';
+ALTER TABLE uc_metadata_demo.sales.orders ALTER COLUMN amount_jpy COMMENT '受注金額(税抜、円)。返金分はマイナス計上';
 ALTER TABLE uc_metadata_demo.sales.orders ALTER COLUMN customer_email COMMENT '顧客メールアドレス';
 
 ALTER TABLE uc_metadata_demo.sales.orders SET TAGS (
