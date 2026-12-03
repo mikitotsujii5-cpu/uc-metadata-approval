@@ -10,9 +10,9 @@ ALTER TABLE uc_metadata_demo.sales.customers ALTER COLUMN email COMMENT '顧客�
 ALTER TABLE uc_metadata_demo.sales.customers ALTER COLUMN prefecture COMMENT '所在都道府県';
 
 ALTER TABLE uc_metadata_demo.sales.customers SET TAGS (
-    'data_owner' = 'sales_dx',
-    'data_domain' = 'sales'
+    'uc_demo_data_owner' = 'sales_dx',
+    'uc_demo_data_domain' = 'sales'
 );
 
-ALTER TABLE uc_metadata_demo.sales.customers ALTER COLUMN email SET TAGS ('pii' = 'email');
-ALTER TABLE uc_metadata_demo.sales.customers ALTER COLUMN customer_name SET TAGS ('pii' = 'name');
+ALTER TABLE uc_metadata_demo.sales.customers ALTER COLUMN email SET TAGS ('uc_demo_pii' = 'email');
+ALTER TABLE uc_metadata_demo.sales.customers ALTER COLUMN customer_name SET TAGS ('uc_demo_pii' = 'name');
