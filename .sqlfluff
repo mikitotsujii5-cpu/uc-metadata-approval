@@ -1,0 +1,4 @@
+[sqlfluff]
+dialect = databricks
+max_line_length = 160
+exclude_rules = LT05, AM04

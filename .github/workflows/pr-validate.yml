@@ -1,0 +1,59 @@
+name: pr-validate
+
+on:
+  pull_request:
+    paths:
+      - "metadata/**"
+      - "grants/**"
+      - "scripts/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install -r requirements.txt
+
+      - name: 変更ファイルを抽出
+        id: changed
+        run: |
+          files=$(bash scripts/changed_files.sh ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }} | tr '\n' ' ')
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "変更ファイル: $files"
+
+      - name: SQL Lint
+        if: steps.changed.outputs.files != ''
+        run: sqlfluff lint ${{ steps.changed.outputs.files }}
+
+      - name: 禁止文チェック
+        if: steps.changed.outputs.files != ''
+        run: python scripts/check_policy.py ${{ steps.changed.outputs.files }}
+
+      - name: 適用予定の文をPRにコメント
+        if: steps.changed.outputs.files != ''
+        uses: actions/github-script@v7
+        env:
+          FILES: ${{ steps.changed.outputs.files }}
+        with:
+          script: |
+            const fs = require('fs');
+            const files = process.env.FILES.trim().split(/\s+/);
+            let body = "## マージ時に適用されるSQL\n\n";
+            for (const f of files) {
+              body += `### ${f}\n\n\`\`\`sql\n${fs.readFileSync(f, 'utf8')}\n\`\`\`\n\n`;
+            }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: context.issue.number, body,
+            });

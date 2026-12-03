@@ -1,0 +1,63 @@
+name: apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "metadata/**"
+      - "grants/**"
+  workflow_dispatch:
+    inputs:
+      apply_all:
+        description: "全ファイルを再適用する(ドリフト修正用)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: uc-metadata-apply
+  cancel-in-progress: false
+
+permissions:
+  id-token: write   # Databricks OIDCフェデレーションに必要
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    environment: production   # Required reviewersによるデプロイ承認ゲート
+    env:
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_TOKEN_AUDIENCE: ${{ vars.DATABRICKS_TOKEN_AUDIENCE }}
+      DATABRICKS_WAREHOUSE_ID: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
+      GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install -r requirements.txt
+
+      - name: 適用対象ファイルを決定
+        id: files
+        run: |
+          if [ "${{ inputs.apply_all }}" = "true" ]; then
+            files=$(bash scripts/changed_files.sh "" ${{ github.sha }} | tr '\n' ' ')
+          else
+            files=$(bash scripts/changed_files.sh "${{ github.event.before }}" ${{ github.sha }} | tr '\n' ' ')
+          fi
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "適用対象: $files"
+
+      - name: 禁止文チェック(二重防御)
+        if: steps.files.outputs.files != ''
+        run: python scripts/check_policy.py ${{ steps.files.outputs.files }}
+
+      - name: Databricksへ適用
+        if: steps.files.outputs.files != ''
+        run: python scripts/apply.py ${{ steps.files.outputs.files }}

@@ -1,0 +1,6 @@
+# スキーマごとにデータオーナーをレビュワーに指定
+# 本番運用では個人ではなくチーム(@org/sales-data-owners 等)を指定する
+/metadata/uc_metadata_demo/sales/   @mikitotsujii5-cpu
+/grants/                            @mikitotsujii5-cpu
+/.github/                           @mikitotsujii5-cpu
+/scripts/                           @mikitotsujii5-cpu
