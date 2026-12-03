@@ -18,6 +18,6 @@ Unity Catalogのメタデータ(コメント/タグ/TBLPROPERTIES/権限)をPR�
 | SP | `sp-uc-metadata-deployer` (application_id `b05d1b8b-2460-4f5e-ab6d-984856d558ec`) |
 | 管理グループ | `uc_metadata_admins` (メンバーはSPのみ。スキーマ/テーブルのオーナー) |
 | SQLウェアハウス | `uc-metadata-apply` (`0f792c6982370d65`) |
-| 認証 | Workload Identity Federation (`repo:mikitotsujii5-cpu/uc-metadata-approval:environment:production`) |
+| 認証 | Workload Identity Federation (`repo:mikitotsujii5-cpu@240644868/uc-metadata-approval@1481781399:environment:production`) |
 
 `setup/` は管理者が一度だけ手動実行する初期化SQLと監査クエリで、applyの対象外。

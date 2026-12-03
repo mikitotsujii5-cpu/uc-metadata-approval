@@ -11,12 +11,12 @@ ALTER TABLE uc_metadata_demo.sales.orders ALTER COLUMN amount_jpy COMMENT '受�
 ALTER TABLE uc_metadata_demo.sales.orders ALTER COLUMN customer_email COMMENT '顧客メールアドレス';
 
 ALTER TABLE uc_metadata_demo.sales.orders SET TAGS (
-    'data_owner' = 'sales_dx',
-    'data_domain' = 'sales',
-    'retention_days' = '1825'
+    'uc_demo_data_owner' = 'sales_dx',
+    'uc_demo_data_domain' = 'sales',
+    'uc_demo_retention_days' = '1825'
 );
 
-ALTER TABLE uc_metadata_demo.sales.orders ALTER COLUMN customer_email SET TAGS ('pii' = 'email');
+ALTER TABLE uc_metadata_demo.sales.orders ALTER COLUMN customer_email SET TAGS ('uc_demo_pii' = 'email');
 
 ALTER TABLE uc_metadata_demo.sales.orders SET TBLPROPERTIES (
     'delta.enableChangeDataFeed' = 'true'
